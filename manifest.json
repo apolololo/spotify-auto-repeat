@@ -1,0 +1,10 @@
+{
+	"name": "Auto Repeat - Smart repeat for Spotify",
+	"description": "A mini-menu on Spotify's repeat button. Your repeat is kept when you skip a song, choose how many plays per song, stop it after some minutes or songs, and see your setting in a custom icon. Dev by justttapo.",
+	"preview": "preview.png",
+	"main": "auto-repeat.js",
+	"branch": "main",
+	"readme": "README.md",
+	"authors": [{ "name": "justttapo", "url": "https://x.com/justttapo" }],
+	"tags": ["repeat", "auto repeat", "loop", "repeat one", "repeat song", "skip", "player", "controls", "soundcloud", "timer"]
+}
