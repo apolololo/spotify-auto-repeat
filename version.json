@@ -1,11 +1,11 @@
 {
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"changelog": {
 		"en": [
-			"First release: a mini-menu on Spotify's repeat button, and your repeat is kept when you skip a song"
+			"New Soft menu style, a smoother scroll bar that follows the theme, and the repeat icon in Spotify's mini player"
 		],
 		"fr": [
-			"Première version : un mini-menu sur le bouton répétition de Spotify, et ta répétition est gardée quand tu passes un titre"
+			"Nouveau style de menu Doux, une barre de défilement plus discrète qui suit le thème, et l'icône de répétition dans le mini lecteur de Spotify"
 		]
 	},
 	"pending": {

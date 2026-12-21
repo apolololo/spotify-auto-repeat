@@ -62,7 +62,7 @@ The round menu in Spotify's top bar holds the general settings only (and a "My o
 
 ## Features
 - Mini-menu with simple, clear options, opened from Spotify's own repeat button, and an icon that shows your settings at a glance.
-- Matches the [mcloud](https://github.com/mcloudHQ/mcloud) Spicetify theme automatically (its glass look, accent colour, light or dark). With any other theme, the default design is used. Change it with the palette button: Automatic, Default, mcloud or Modern.
+- Matches the [mcloud](https://github.com/mcloudHQ/mcloud) Spicetify theme automatically (its glass look, accent colour, light or dark). With any other theme, the default design is used. Change it with the palette button: Automatic, Default, mcloud, Modern or Soft.
 - Six languages: French, English, Spanish, Portuguese (Brazil), German and Hindi.
 - Updates: a popup at each launch shows what is new, nothing installs until you click Update.
 - If a release is faulty, the app can go back to a stable version by itself, and a short notice appears in the menu.
