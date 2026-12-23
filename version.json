@@ -1,12 +1,8 @@
 {
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"changelog": {
-		"en": [
-			"New Soft menu style, a smoother scroll bar that follows the theme, and the repeat icon in Spotify's mini player"
-		],
-		"fr": [
-			"Nouveau style de menu Doux, une barre de défilement plus discrète qui suit le thème, et l'icône de répétition dans le mini lecteur de Spotify"
-		]
+		"en": [],
+		"fr": []
 	},
 	"pending": {
 		"changelog": {
@@ -19,7 +15,11 @@
 		}
 	},
 	"fixes": {
-		"en": [],
-		"fr": []
+		"en": [
+			"Small fixes for the repeat button"
+		],
+		"fr": [
+			"Petites corrections du bouton répétition"
+		]
 	}
 }

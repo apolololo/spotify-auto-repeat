@@ -1,5 +1,5 @@
 // Auto Repeat - Smart repeat for Spotify
-// VERSION: 1.1.0
+// VERSION: 1.1.1
 // Dev by justttapo (https://x.com/justttapo) - https://github.com/apolololo/spotify-auto-repeat
 // Copyright (c) 2026 justttapo. All rights reserved. See LICENSE.
 
@@ -11,7 +11,7 @@
     setTimeout(autoRepeat, 300);
     return;
   }
-  const VERSION = "1.1.0";
+  const VERSION = "1.1.1";
   const BUILD = 1797845719;
   const isNewerVersion = (a, b) => {
     const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
@@ -158,8 +158,12 @@
   const RELEASE = {
     version: VERSION,
     changelog: {
-      en: ["New Soft menu style, a smoother scroll bar that follows the theme, and the repeat icon in Spotify's mini player"],
-      fr: ["Nouveau style de menu Doux, une barre de défilement plus discrète qui suit le thème, et l'icône de répétition dans le mini lecteur de Spotify"]
+      en: [],
+      fr: []
+    },
+    fixes: {
+      en: ["Small fixes for the repeat button"],
+      fr: ["Petites corrections du bouton répétition"]
     }
   };
   const APP_KEY = "auto-repeat:app";
@@ -2003,7 +2007,7 @@ ${LP} :is(.ar-btn,.ar-tab,.ar-chip,.ar-version,.ar-menu button):focus-visible{ou
     },
     stopMin: () => whole(store.get("stopMin"), 1, 720, 30),
     stopSongs: () => whole(store.get("stopSongs"), 1, 999, 5),
-    remember: () => store.get("remember") === "1",
+    remember: () => store.get("remember") !== "0",
     icon: () => store.get("icon") !== "0",
     more: () => store.get("more") === "1"
   };
@@ -2136,12 +2140,12 @@ ${LP} :is(.ar-btn,.ar-tab,.ar-chip,.ar-version,.ar-menu button):focus-visible{ou
     return t(`stop après ${n} titre${n > 1 ? "s" : ""}`, `stops after ${n} song${n > 1 ? "s" : ""}`);
   }
   function remember() {
-    if (want !== MODE_OFF) store.set("lastMode", String(want));
+    store.set("lastMode", String(want));
   }
   function stopRepeat() {
     setMode(MODE_OFF);
   }
-  let touched = false;
+  let touched = false, restoring = false;
   function setMode(mode) {
     touched = true;
     want = mode;
@@ -2298,6 +2302,7 @@ ${LP} :is(.ar-btn,.ar-tab,.ar-chip,.ar-version,.ar-menu button):focus-visible{ou
       }
     }
     if (on && cfg.keepOn() && !selfAdvance && cur !== want && songAt && now - songAt < 2500 && now - wroteAt > 150) writeRepeat(want);
+    else if (on && cfg.keepOn() && !selfAdvance && cur !== want && songAt && now - songAt < 1e4 && prog <= 5e3 && now - wroteAt > 600) writeRepeat(want);
     if (!on) {
       want = lastSeen = cur;
       candidate = null;
@@ -2309,7 +2314,7 @@ ${LP} :is(.ar-btn,.ar-tab,.ar-chip,.ar-version,.ar-menu button):focus-visible{ou
       if (candidate && now - candidate.at >= 1200) {
         const c = candidate;
         candidate = null;
-        if (cur === c.mode && c.song === songAt && c.prog > 5e3 && now - songAt > 4e3 && !selfAdvance && cur !== want) userChanged(cur);
+        if (cur === c.mode && c.song === songAt && c.prog > 5e3 && now - songAt > 4e3 && !restoring && !selfAdvance && cur !== want) userChanged(cur);
       }
     }
     if (offAt && now >= offAt && on) {
@@ -2328,6 +2333,7 @@ ${LP} :is(.ar-btn,.ar-tab,.ar-chip,.ar-version,.ar-menu button):focus-visible{ou
     lastProg = prog;
     if (dur) lastDur = dur;
     watchPip();
+    if (on) unlockButtons();
     if (now - paintedAt > 500) {
       paintedAt = now;
       paintIcons();
@@ -2456,8 +2462,22 @@ ${LP} :is(.ar-btn,.ar-tab,.ar-chip,.ar-version,.ar-menu button):focus-visible{ou
     w?.addEventListener("click", onPipClick, true);
     if (w) paintedAt = 0;
   }
+  function unlockButtons() {
+    for (const d of allDocs()) {
+      d.querySelectorAll(REPEAT_SELECTOR).forEach((b) => {
+        if (!b.disabled && b.getAttribute("aria-disabled") !== "true") return;
+        b.disabled = false;
+        b.removeAttribute("disabled");
+        b.removeAttribute("aria-disabled");
+        b.style.opacity = "1";
+        b.style.pointerEvents = "auto";
+        b.style.cursor = "pointer";
+      });
+    }
+  }
   let miniClose = null;
   const onRepeatClick = (e) => {
+    if (e.shiftKey && e.target?.closest?.(REPEAT_SELECTOR)) touched = true;
     if (suspended || !cfg.enabled() || e.shiftKey || e.ctrlKey || e.metaKey) return;
     const anchor = e.target?.closest?.(REPEAT_SELECTOR);
     if (!anchor) return;
@@ -2503,13 +2523,32 @@ ${LP} :is(.ar-btn,.ar-tab,.ar-chip,.ar-version,.ar-menu button):focus-visible{ou
       emit();
     };
     const settleTimers = [1500, 3500, 6e3].map((ms) => setTimeout(settle, ms));
-    const restore = setTimeout(() => {
-      const saved = Number(store.get("lastMode"));
-      if (cfg.remember() && cfg.enabled() && (saved === MODE_ALL || saved === MODE_ONE) && readRepeat() === MODE_OFF) setMode(saved);
-    }, 3e3);
+    const saved = Number(store.get("lastMode"));
+    restoring = cfg.enabled() && cfg.remember() && (saved === MODE_ALL || saved === MODE_ONE);
+    const startedAt = Date.now();
+    let held = 0, armedStop = false;
+    const endRestore = () => {
+      restoring = false;
+      clearInterval(restore);
+    };
+    const restore = setInterval(() => {
+      const age = Date.now() - startedAt;
+      if (!restoring || suspended || touched || !cfg.enabled() || !cfg.remember() || age > 3e4) return endRestore();
+      if (age < 1500 || !trackKey()) return;
+      want = saved;
+      if (!armedStop) {
+        armedStop = true;
+        armTimer();
+      }
+      if (readRepeat() !== saved) {
+        held = 0;
+        writeRepeat(saved);
+      } else if (++held >= 10) endRestore();
+      emit();
+    }, 500);
     stopEngine = () => {
       clearInterval(timer);
-      clearTimeout(restore);
+      endRestore();
       settleTimers.forEach(clearTimeout);
       pipWin?.removeEventListener?.("click", onPipClick, true);
       timers.forEach(clearInterval);
